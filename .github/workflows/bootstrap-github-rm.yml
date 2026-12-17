@@ -1,0 +1,88 @@
+name: Bootstrap TMS GitHub RM
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/bootstrap-github-rm.yml"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create labels, milestones, and linked seed issues
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const labels = [
+              ['type:need','1D76DB','Loại yêu cầu NEED'], ['type:feat','5319E7','Epic / feature'],
+              ['type:uc','0E8A16','Use case'], ['type:bug','D73A4A','Bug'], ['NEED','0052CC','Nhu cầu nghiệp vụ'],
+              ['priority:P0','B60205','Ưu tiên khẩn cấp'], ['priority:P1','D93F0B','Ưu tiên cao'],
+              ['priority:P2','FBCA04','Ưu tiên trung bình'], ['priority:P3','C2E0C6','Ưu tiên thấp'],
+              ['status:blocked','B60205','Đang bị chặn'], ['status:ready','0E8A16','Sẵn sàng phát triển'],
+              ['status:in-progress','1D76DB','Đang thực hiện'], ['status:review','5319E7','Đang review'], ['status:done','0075CA','Hoàn tất'],
+              ['FURPS:Functionality','5319E7','FURPS Functionality'], ['FURPS:Usability','C2E0C6','FURPS Usability'],
+              ['FURPS:Reliability','D93F0B','FURPS Reliability'], ['FURPS:Performance','FBCA04','FURPS Performance'],
+              ['FURPS:Supportability','006B75','FURPS Supportability'], ['FURPS+:Design','BFD4F2','FURPS+ Design'],
+              ['FURPS+:Implementation','D4C5F9','FURPS+ Implementation'], ['FURPS+:Interface','E99695','FURPS+ Interface'],
+              ['FURPS+:Physical','FEF2C0','FURPS+ Physical'], ['use-case','0E8A16','Issue Use Case cho tự thêm vào Project'],
+              ['needs-analysis','FBCA04','Cần phân tích'], ['bug','D73A4A','Lỗi cần xử lý'],
+              ['traceability:missing-feat','B60205','UC thiếu liên kết FEAT cha']
+            ];
+            const existingLabels = await github.paginate(github.rest.issues.listLabelsForRepo, { owner, repo, per_page: 100 });
+            const knownLabels = new Set(existingLabels.map(x => x.name));
+            for (const [name, color, description] of labels) {
+              if (!knownLabels.has(name)) await github.rest.issues.createLabel({ owner, repo, name, color, description });
+            }
+
+            const milestoneNames = [
+              'Phase 1 — Nền tảng & cấu hình TMS',
+              'Phase 2 — Lập kế hoạch & thực thi vận tải',
+              'Phase 3 — Theo dõi, đối soát & báo cáo'
+            ];
+            const existingMilestones = await github.paginate(github.rest.issues.listMilestones, { owner, repo, state: 'all', per_page: 100 });
+            const milestones = {};
+            for (const title of milestoneNames) {
+              let milestone = existingMilestones.find(x => x.title === title);
+              if (!milestone) milestone = (await github.rest.issues.createMilestone({ owner, repo, title })).data;
+              milestones[title] = milestone.number;
+            }
+
+            const seeds = [
+              { key:'need1', title:'[NEED] Điều phối viên cần lập kế hoạch vận tải tập trung', type:'type:need', priority:'priority:P1', furps:'FURPS:Functionality', milestone:milestoneNames[1], labels:['NEED'], body:'**Bên liên quan:** Điều phối viên vận tải\n\n**Nhu cầu:** Khi nhận đơn giao hàng, điều phối viên cần gom và phân công chuyến trên một màn hình để giảm thao tác thủ công.\n\n**Kết quả mong muốn:** 100% chuyến được lưu vết trong hệ thống.' },
+              { key:'need2', title:'[NEED] Quản lý cần theo dõi trạng thái giao hàng', type:'type:need', priority:'priority:P1', furps:'FURPS:Reliability', milestone:milestoneNames[2], labels:['NEED'], body:'**Bên liên quan:** Quản lý vận tải\n\n**Nhu cầu:** Khi chuyến đang chạy, quản lý cần biết trạng thái và ngoại lệ để chủ động xử lý.\n\n**Kết quả mong muốn:** trạng thái chuyến được cập nhật và tra cứu kịp thời.' },
+              { key:'feat1', title:'[FEAT] Lập kế hoạch chuyến từ đơn giao hàng', type:'type:feat', priority:'priority:P1', furps:'FURPS:Functionality', milestone:milestoneNames[1], body:'Epic đáp ứng nhu cầu **NEED:** {need1}.\n\nTạo chuyến từ đơn giao hàng và kiểm tra dữ liệu trước khi xác nhận.\n\n**Use case con**\n- [ ] {uc1}' },
+              { key:'feat2', title:'[FEAT] Theo dõi tiến độ chuyến vận tải', type:'type:feat', priority:'priority:P1', furps:'FURPS:Reliability', milestone:milestoneNames[2], body:'Epic đáp ứng nhu cầu **NEED:** {need2}.\n\nCho phép quản lý nắm trạng thái và ngoại lệ của các chuyến.\n\n**Use case con**\n- [ ] {uc3}' },
+              { key:'feat3', title:'[FEAT] Quản lý hồ sơ xe và tài xế', type:'type:feat', priority:'priority:P2', furps:'FURPS:Supportability', milestone:milestoneNames[0], body:'Epic đáp ứng nhu cầu **NEED:** {need1}.\n\nQuản lý hồ sơ phương tiện, tài xế và khả năng đáp ứng trước khi phân công.\n\n**Use case con**\n- [ ] {uc2}' },
+              { key:'uc1', title:'[UC] Tạo chuyến từ các đơn giao hàng', type:'type:uc', priority:'priority:P1', furps:'FURPS:Functionality', milestone:milestoneNames[1], labels:['use-case'], body:'**FEAT cha:** {feat1}\n\n**Tác nhân:** Điều phối viên. **Tiền điều kiện:** đơn hàng đã được duyệt.\n\n**Luồng chính:** chọn đơn → tạo chuyến → xác nhận.\n\n**Ngoại lệ:** đơn đã thuộc chuyến khác thì báo lỗi.\n\n**Tiêu chí chấp nhận:** không thể gán trùng đơn.' },
+              { key:'uc2', title:'[UC] Kiểm tra và gán xe, tài xế cho chuyến', type:'type:uc', priority:'priority:P1', furps:'FURPS:Reliability', milestone:milestoneNames[0], labels:['use-case'], body:'**FEAT cha:** {feat3}\n\n**Tác nhân:** Điều phối viên. **Tiền điều kiện:** chuyến ở trạng thái nháp.\n\n**Luồng chính:** chọn xe/tài xế → hệ thống kiểm tra khả năng đáp ứng → lưu phân công.\n\n**Ngoại lệ:** xe bảo trì hoặc tài xế hết ca thì từ chối.\n\n**Tiêu chí chấp nhận:** chỉ lưu phân công hợp lệ.' },
+              { key:'uc3', title:'[UC] Cập nhật trạng thái chuyến', type:'type:uc', priority:'priority:P1', furps:'FURPS:Usability', milestone:milestoneNames[2], labels:['use-case'], body:'**FEAT cha:** {feat2}\n\n**Tác nhân:** Tài xế. **Tiền điều kiện:** chuyến đã khởi hành.\n\n**Luồng chính:** chọn trạng thái → nhập ghi chú/vị trí → gửi cập nhật.\n\n**Ngoại lệ:** mất kết nối thì cho phép gửi lại.\n\n**Tiêu chí chấp nhận:** quản lý nhìn thấy trạng thái mới và thời điểm cập nhật.' }
+            ];
+            const existingIssues = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'all', per_page: 100 });
+            const created = {};
+            for (const seed of seeds) {
+              let issue = existingIssues.find(x => !x.pull_request && x.title === seed.title);
+              if (!issue) {
+                let body = seed.body;
+                for (const [key, number] of Object.entries(created)) body = body.replaceAll(`{${key}}`, `#${number}`);
+                issue = (await github.rest.issues.create({
+                  owner, repo, title:seed.title, body,
+                  labels:[seed.type, seed.priority, seed.furps, 'needs-analysis', ...(seed.labels || [])],
+                  milestone:milestones[seed.milestone]
+                })).data;
+              }
+              created[seed.key] = issue.number;
+            }
+            for (const seed of seeds) {
+              const issueNumber = created[seed.key];
+              const issue = (await github.rest.issues.get({ owner, repo, issue_number:issueNumber })).data;
+              let body = issue.body || '';
+              for (const [key, number] of Object.entries(created)) body = body.replaceAll(`{${key}}`, `#${number}`);
+              if (issue.body !== body) await github.rest.issues.update({ owner, repo, issue_number:issueNumber, body });
+            }
+            core.notice(`Bootstrap complete. Issues: ${Object.values(created).map(n => `#${n}`).join(', ')}`);
