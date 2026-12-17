@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Hỏi về quy trình yêu cầu TMS
+    url: https://github.com/orgs/community/discussions
+    about: Dùng Discussions cho câu hỏi chung, không phải yêu cầu cần theo dõi.

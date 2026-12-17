@@ -1,0 +1,41 @@
+name: "FEAT: Epic / tính năng"
+description: Mô tả năng lực sản phẩm đáp ứng một hoặc nhiều NEED
+title: "[FEAT] "
+labels: ["type:feat", "needs-analysis"]
+body:
+  - type: input
+    id: need
+    attributes:
+      label: NEED liên quan
+      description: "Sau khi tạo issue, ghi mã issue, ví dụ #12."
+      placeholder: "#"
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Mục tiêu và phạm vi
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Tiêu chí chấp nhận
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
+  - type: textarea
+    id: children
+    attributes:
+      label: Use case con
+      description: "Thêm task list với liên kết issue UC sau khi các UC được tạo."
+      placeholder: "- [ ] #..."
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Ưu tiên
+      options: ["P0 - Khẩn cấp", "P1 - Cao", "P2 - Trung bình", "P3 - Thấp"]
+    validations:
+      required: true

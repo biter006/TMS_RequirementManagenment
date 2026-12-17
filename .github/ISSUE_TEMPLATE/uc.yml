@@ -1,0 +1,50 @@
+name: "UC: Use case"
+description: Đặc tả một tương tác người dùng với TMS
+title: "[UC] "
+labels: ["type:uc", "use-case", "needs-analysis"]
+body:
+  - type: input
+    id: parent
+    attributes:
+      label: FEAT cha
+      description: "Bắt buộc liên kết issue FEAT, ví dụ #15."
+      placeholder: "#"
+    validations:
+      required: true
+  - type: input
+    id: actor
+    attributes:
+      label: Tác nhân chính
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Mục tiêu / tiền điều kiện
+    validations:
+      required: true
+  - type: textarea
+    id: flow
+    attributes:
+      label: Luồng chính
+      placeholder: "1. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Luồng thay thế và ngoại lệ
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Tiêu chí chấp nhận
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Ưu tiên
+      options: ["P0 - Khẩn cấp", "P1 - Cao", "P2 - Trung bình", "P3 - Thấp"]
+    validations:
+      required: true

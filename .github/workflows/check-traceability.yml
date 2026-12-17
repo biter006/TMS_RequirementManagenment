@@ -1,0 +1,51 @@
+name: Check Traceability
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+  issues:
+    types: [opened, edited, labeled, unlabeled]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  traceability:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Flag UC without a FEAT reference
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: 'open', per_page: 100
+            });
+            for (const issue of issues) {
+              if (issue.pull_request) continue;
+              const labels = issue.labels.map(x => typeof x === 'string' ? x : x.name);
+              const isUC = labels.includes('type:uc') || /^\[UC\]/i.test(issue.title);
+              if (!isUC) continue;
+              const text = `${issue.title}\n${issue.body || ''}`;
+              const parentMatch = text.match(/(?:FEAT(?:\s+cha)?|Epic(?:\s+cha)?)\s*[:：]?\s*#(\d+)/i);
+              let mentionsFeat = false;
+              if (parentMatch) {
+                try {
+                  const parent = await github.rest.issues.get({ owner, repo, issue_number: Number(parentMatch[1]) });
+                  const parentLabels = parent.data.labels.map(x => typeof x === 'string' ? x : x.name);
+                  mentionsFeat = !parent.data.pull_request && (parentLabels.includes('type:feat') || /^\[FEAT\]/i.test(parent.data.title));
+                } catch (error) {
+                  if (error.status !== 404) throw error;
+                }
+              }
+              const alreadyFlagged = labels.includes('traceability:missing-feat');
+              if (!mentionsFeat && !alreadyFlagged) {
+                await github.rest.issues.addLabels({ owner, repo, issue_number: issue.number, labels: ['traceability:missing-feat'] });
+                await github.rest.issues.createComment({ owner, repo, issue_number: issue.number,
+                  body: '⚠️ UC này chưa có liên kết FEAT cha hợp lệ. Hãy thêm `FEAT cha: #123` với mã issue FEAT tồn tại, rồi gỡ nhãn `traceability:missing-feat` sau khi sửa.' });
+              } else if (mentionsFeat && alreadyFlagged) {
+                await github.rest.issues.removeLabel({ owner, repo, issue_number: issue.number, name: 'traceability:missing-feat' });
+              }
+            }

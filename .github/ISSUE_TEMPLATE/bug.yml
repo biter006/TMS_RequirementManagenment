@@ -1,0 +1,30 @@
+name: "BUG: Báo lỗi"
+description: Báo lỗi cần tái hiện và xử lý
+title: "[BUG] "
+labels: ["type:bug", "bug"]
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: Hiện tượng
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Các bước tái hiện
+      placeholder: "1. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Kết quả mong đợi
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Môi trường / phiên bản
+    validations:
+      required: true

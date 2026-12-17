@@ -1,0 +1,35 @@
+name: "NEED: Nhu cầu nghiệp vụ"
+description: Ghi nhận nhu cầu và giá trị cần đạt được
+title: "[NEED] "
+labels: ["type:need", "needs-analysis"]
+body:
+  - type: markdown
+    attributes:
+      value: "Mô tả nhu cầu ở góc nhìn bên liên quan, chưa áp đặt giải pháp."
+  - type: input
+    id: stakeholder
+    attributes:
+      label: Bên liên quan
+      placeholder: Điều phối viên vận tải
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: Nhu cầu
+      description: "Khi [bối cảnh], [vai trò] cần [nhu cầu] để [giá trị]."
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Kết quả mong muốn và tiêu chí đo
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Ưu tiên
+      options: ["P0 - Khẩn cấp", "P1 - Cao", "P2 - Trung bình", "P3 - Thấp"]
+    validations:
+      required: true
